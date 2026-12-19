@@ -136,3 +136,25 @@ F9DF798B8DCB58B7D468C01E2E24D21C1C036CC09DD07FD8EF63C531C25EB072
 DST-Sync-0.1.1-win-x64.zip
 7CD15265615A20E6208A431DD7345147C80441885C2811AF12CD5BADD02A7224
 ```
+
+## E8 应用图标与 0.1.2
+
+2026-12-20 发布 0.1.2，补齐 EXE 内嵌图标和窗口图标。此前 0.1.1 使用 Go 默认的无图标可执行文件，窗口类也没有设置图标，因此资源管理器和任务栏只能显示系统默认图标。
+
+- 图标沿用窗口左上角的夜景山峰标识，扩展为深青渐变圆角底、薄荷色与琥珀色双峰、暖色月点和前景山脊。`tools/make_icon.py` 使用 Pillow 按每个目标尺寸单独矢量绘制并超采样，生成 16、20、24、32、40、48、64、128、256 九种尺寸的 `assets/dst-sync.ico` 和 512 像素的 `assets/icon.png`。小尺寸帧使用 32 位 BMP 编码，256 像素帧使用 PNG 压缩。
+- `rsrc` v0.10.2 由图标生成 `cmd/dst-sync/rsrc_windows_amd64.syso` 并随源码提交，普通 `go build` 会自动把图标资源链接进 EXE。窗口通过 `ExtractIconExW` 从自身 EXE 资源提取大、小图标，写入窗口类并在创建窗口后发送 `WM_SETICON`。
+- `gofmt` 无差异，`go vet ./...` 和 `go test -count=1 ./...` 全部通过。
+- 使用系统接口从最终 `dist/dst-sync.exe` 提取关联图标，返回 32×32 图标且画面为目标山峰标识。启动正式程序后进程响应正常，`WM_GETICON` 返回的大、小图标句柄与窗口类图标一致（均非零），工作集约 34.18 MiB，私有提交量约 30.74 MiB。未单独截图核对任务栏和 Alt+Tab 的显示效果；相同文件名覆盖旧 EXE 时，Windows 资源管理器可能短暂缓存旧图标。
+- 0.1.2 单文件 `dst-sync.exe` 为 3,743,744 字节（约 3.57 MiB）；便携压缩包含程序与中文使用说明，共 1,648,460 字节。
+
+### 文件校验
+
+压缩包内两项均已逐一比对 SHA-256。
+
+```text
+dst-sync.exe
+5DDF142A2BA6B28B23B158AFF52C628AB8DBC00F6F4E9E7BFBFB2112C0FECE87
+
+DST-Sync-0.1.2-win-x64.zip
+766F1FAAE8A2F042B59F15A632CFC39A23127C4FAFC083E4A6229B53A1645F75
+```

@@ -258,7 +258,8 @@ func Run(path string) {
 	a.initCanvas(scale)
 	defer a.dispose()
 	title := wide("DST Sync · 饥荒联机同步助手")
-	wc := class{proc: windows.NewCallback(a.proc), name: wide("DstSyncNativeWindow"), instance: call(kernel, "GetModuleHandleW", 0), cursor: ui("LoadCursorW", 0, 32512)}
+	large, small := appIcons()
+	wc := class{proc: windows.NewCallback(a.proc), name: wide("DstSyncNativeWindow"), instance: call(kernel, "GetModuleHandleW", 0), icon: large, small: small, cursor: ui("LoadCursorW", 0, 32512)}
 	wc.size = uint32(unsafe.Sizeof(wc))
 	if ui("RegisterClassExW", uintptr(unsafe.Pointer(&wc))) == 0 {
 		panic("注册窗口失败")
@@ -270,6 +271,13 @@ func Run(path string) {
 	runtime.KeepAlive(title)
 	if a.win == 0 {
 		panic("创建窗口失败")
+	}
+	// 显式设置窗口大、小图标，确保任务栏和 Alt+Tab 也使用品牌图标
+	if large != 0 {
+		ui("SendMessageW", a.win, 0x80, 1, large)
+	}
+	if small != 0 {
+		ui("SendMessageW", a.win, 0x80, 0, small)
 	}
 	call(shell, "DragAcceptFiles", a.win, 1)
 	// 显式传入清单或日志时进入玩家模式，否则沿用上次选择的模式

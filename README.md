@@ -1,10 +1,12 @@
+<img src="assets/icon.png" width="76" align="right" alt="DST Sync 图标">
+
 # 饥荒联机同步助手 · DST Sync
 
-**0.1.1 离线试用版 · Windows x64 · 2026-12-19**
+**0.1.2 离线试用版 · Windows x64 · 2026-12-20**
 
-[运行程序](dist/dst-sync.exe) · [便携包](dist/DST-Sync-0.1.1-win-x64.zip) · [界面预览](dist/host.png) · [使用说明](docs/使用说明.txt)
+[运行程序](dist/dst-sync.exe) · [便携包](dist/DST-Sync-0.1.2-win-x64.zip) · [界面预览](dist/host.png) · [使用说明](docs/使用说明.txt)
 
-同一个 EXE 提供房主和玩家两种模式。程序用 Go、Win32 和系统绘图库实现。双击打开，关闭即退出。无需安装服务或额外运行时，默认不联网。只有点击模组详情中的“打开创意工坊”才会请求系统浏览器访问该模组页面。
+同一个 EXE 提供房主和玩家两种模式。程序用 Go、Win32 和系统绘图库实现。双击打开，关闭即退出。无需安装服务或额外运行时，默认不联网。只有点击模组详情中的“打开创意工坊”才会请求系统浏览器访问该模组页面。EXE 内嵌 16 至 256 像素的品牌图标，资源管理器、任务栏、Alt+Tab 和窗口使用同一图标。
 
 换电脑使用时不需要手动配置路径：程序会自动查找 Steam、游戏、专服、面板和存档；找不到时可以直接选择文件夹，并用系统文件夹选择器或拖入窗口完成选择。手动选择的位置和模式会记住，下次打开自动沿用。
 
@@ -22,6 +24,7 @@
 - **房主存档**：优先使用 `dst-admin-go` 的面板配置；没有有效面板配置时，从系统“文档”目录下的 `Klei\DoNotStarveTogether` 选择最近写入地面日志的存档。文档路径通过系统已知文件夹获取，兼容 OneDrive 等重定向。
 - **手动选择**：玩家选择游戏文件夹，房主选择存档文件夹和专服文件夹；选择器支持游戏目录、`steamapps`、Steam 库根目录、`mods`/`ugc_mods` 等常见层级，也接受拖入窗口。选错时保留原结果并提示原因。
 - **本机设置**：模式和手动选择的路径保存在 `%APPDATA%\dst-sync\settings.json`，只记录本机路径，不含清单、日志、账号、密码或 Steam 凭据；自动识别的结果每次启动重新计算。删除该文件即可重置。
+- **应用图标**：图标沿用界面左上角的夜景山峰标识，包含 16、20、24、32、40、48、64、128、256 像素九种尺寸；EXE 资源内嵌图标，窗口类同时设置大、小图标。
 
 ## 当前能力和边界
 
@@ -39,6 +42,13 @@ $env:CGO_ENABLED = '0'
 go test -count=1 ./...
 go vet ./...
 go build -trimpath -ldflags="-s -w -H=windowsgui" -o .\dist\dst-sync.exe ./cmd/dst-sync
+```
+
+图标资源已随仓库提交：`assets/dst-sync.ico` 由 `python tools/make_icon.py`（需要 Pillow）生成，`cmd/dst-sync/rsrc_windows_amd64.syso` 由 `rsrc` 生成，普通 `go build` 会自动链接，无需额外步骤。修改图标后重新执行：
+
+```powershell
+python .\tools\make_icon.py
+go run github.com/akavel/rsrc@latest -arch amd64 -ico .\assets\dst-sync.ico -o .\cmd\dst-sync\rsrc_windows_amd64.syso
 ```
 
 指定 `DST_TEST_LOCAL=1` 会额外核对开发机的固定历史样本，日志轮换后需要重新核实。指定 `DST_PREVIEW_DIR` 为已有输出目录时，界面测试还会使用本机数据输出 PNG，可能出现本机存档名称。两项默认关闭。
